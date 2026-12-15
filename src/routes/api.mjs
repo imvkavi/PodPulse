@@ -2,6 +2,7 @@
 // API routes, that return JSON
 // ---------------------------------------------
 // Ben C, Jan 2020
+// added comments to api.mjs
 //
 
 import express from 'express'
