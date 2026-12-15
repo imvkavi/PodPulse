@@ -1,0 +1,40 @@
+name: Deploying the application to EKS cluster
+
+on:
+  workflow_dispatch:
+    inputs:
+      image:
+        description: URI of the image to be deployed.
+        required: true
+        type: string
+
+jobs:
+  update_deployment:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Update Kubernetes image
+        env:
+          IMAGE: ${{ inputs.image }}
+        run: |
+          if [[ -z "$IMAGE" ]]; then
+            echo "The image input is required"
+            exit 1
+          fi
+
+          sed -i -E "s|^([[:space:]]*image:[[:space:]]*).*|\\1${IMAGE}|" kubernetes/deploy.yml
+          grep -F "image: $IMAGE" kubernetes/deploy.yml
+
+      - name: Commit and push deployment change
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add kubernetes/deploy.yml
+          if git diff --cached --quiet; then
+            echo "Deployment manifest already contains the requested image"
+            exit 0
+          fi
+          git commit -m "chore: update podpulse image to ${{ inputs.image }}"
+          git push origin HEAD:main

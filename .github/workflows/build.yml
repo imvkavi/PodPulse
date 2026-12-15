@@ -1,0 +1,36 @@
+name: Docker build and push to ECR
+
+on:
+  push:
+    tags:
+      - 'v*'
+      
+
+jobs:
+  build_image:
+    name: builds image and pushes to registry
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Configure AWS
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::887762371865:role/GitHubActionsECRRole
+          aws-region: us-east-1
+
+      - name: login to ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+        
+
+      - name: build image
+        env:
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          ECR_REPOSITORY: kavi-private-app
+          IMAGE_TAG: ${{ github.ref_name }}
+        run: |
+          docker build -t "$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG"
+          docker push "$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG"
