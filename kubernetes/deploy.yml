@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: podpulse
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: podpulse
+  template:
+    metadata:
+      labels:
+        app: podpulse
+    spec:
+      containers:
+        - name: podpulse
+          image: 887762371865.dkr.ecr.us-east-1.amazonaws.com/kavi-private-app:0.1.0
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: PORT
+              value: "3000"
+            - name: NODE_ENV
+              value: production
+          ports:
+            - containerPort: 3000
+          resources:
+            requests:
+              memory: 300Mi
+              cpu: 500m
+            limits:
+              memory: 1Gi
+              cpu: 1000m
