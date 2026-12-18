@@ -13,6 +13,10 @@ jobs:
   build_image:
     name: builds image and pushes to registry
     runs-on: ubuntu-latest
+    
+    env:
+      ECR_REPOSITORY: kavi-private-app
+      IMAGE_TAG: ${{ github.ref_name }}
 
     steps:
       - name: Checkout code
@@ -32,12 +36,27 @@ jobs:
       - name: build image
         env:
           ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
-          ECR_REPOSITORY: kavi-private-app
-          IMAGE_TAG: ${{ github.ref_name }}
         run: |
           docker buildx build \
           --platform linux/amd64 \
           --provenance=false \
           --tag "$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG" \
-          --push .
+          --load .
          
+      - name: scan image
+        uses: aquasecurity/trivy-action@v0.9.0
+        env:
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+        with: 
+          image-ref: ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }}:${{ env.IMAGE_TAG }}
+          format: table
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          vuln-type: os,library
+          exit-code: '1'
+
+      - name: push image to registry (ECR)
+        env:
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+        run: |
+          docker push "$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG"
