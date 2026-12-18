@@ -8,8 +8,9 @@ ENV NODE_ENV production
 WORKDIR /app 
 
 # For Docker layer caching do this BEFORE copying in rest of app
+RUN apk update --no-cache && apk upgrade --no-cache
 COPY src/package* ./
-RUN npm install --production --silent
+RUN npm install --omit=dev --silent
 
 # NPM is done, now copy in the rest of the project to the workdir
 COPY src/. .
