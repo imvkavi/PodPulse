@@ -1,5 +1,5 @@
 ARG ARCH=
-ARG IMAGE_BASE=20-alpine
+ARG IMAGE_BASE=24-alpine
 
 FROM ${ARCH}node:$IMAGE_BASE
 LABEL Name="Node.js Demo App" Version=4.9.9
