@@ -22,8 +22,8 @@
     "lint-fix": "eslint . --fix && prettier --write **/*.mjs *.mjs"
   },
   "dependencies": {
-    "@azure/msal-node": "^2.15.0",
-    "applicationinsights": "2.9.6",
+    "@azure/msal-node": "^7.2.5",
+    "applicationinsights": "^3.17.1",
     "axios": "^1.7.7",
     "connect-redis": "^7.1.1",
     "cookie-parser": "^1.4.7",
@@ -32,7 +32,7 @@
     "express": "^4.21.0",
     "express-prometheus-middleware": "^1.2.0",
     "express-session": "^1.18.0",
-    "mongodb": "^6.9.0",
+    "mongodb": "^7.10.1",
     "morgan": "^1.10.0",
     "redis": "^4.7.0"
   },
