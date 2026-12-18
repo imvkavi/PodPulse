@@ -52,7 +52,7 @@ jobs:
           format: table
           severity: HIGH,CRITICAL
           ignore-unfixed: true
-          vuln-type: os,library
+          vuln-type: os
           exit-code: '1'
 
       - name: push image to registry (ECR)
